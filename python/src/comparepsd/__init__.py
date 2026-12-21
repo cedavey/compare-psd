@@ -183,12 +183,26 @@ def compare_psd(x, y, fs=1.0, band=None, shape=False, coherence=None,
         mm = float(m @ m)
         v0 = max(1.0 + eta * mm / len(x), 0.1)
         z = z - (1.0 - 1.0 / np.sqrt(v0)) * m * (m @ z) / mm
-    c = dct(z, type=2, norm="ortho")
     J = int(min(components, K - 1))
     R = int(min(max_order, K - 1))
-    dof = K - 1 if shape else K
-    Q = float((c**2).sum())
-    sel = c[1:] if shape else c
+    if shape:
+        # An error in the estimated scale moves the score at frequency k in
+        # proportion to m[k] (constant unless the coherence varies with
+        # frequency).  Remove that direction, then allow for the covariance
+        # I - b b' that its removal leaves in the smooth components.
+        mh = _score_sensitivity(0.0 if coh is None else coh) * np.ones(K)
+        mh = mh / np.sqrt(mh @ mh)
+        z = z - mh * (mh @ z)
+        c = dct(z, type=2, norm="ortho")
+        n = max(J, R)
+        b = dct(mh, type=2, norm="ortho")[1:n + 1]
+        sel = np.linalg.solve(np.linalg.cholesky(np.eye(n) - np.outer(b, b)), c[1:n + 1])
+        dof = K - 1
+    else:
+        c = dct(z, type=2, norm="ortho")
+        sel = c
+        dof = K
+    Q = float((z**2).sum())
     QJ = float((sel[:J] ** 2).sum())
     D = float((np.cumsum(sel[:R] ** 2) - 2 * np.arange(1, R + 1)).max())
     return dict(p_smooth=float(stats.chi2.sf(QJ, J)), p_omnibus=float(stats.chi2.sf(Q, dof)),

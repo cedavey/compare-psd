@@ -141,18 +141,32 @@ function r = comparePSD(x, y, varargin)
     R = min(opt.MaxOrder, K - 1);
     nc = max(J, R) + 1;
     k = (1:K)';
-    c = zeros(nc, 1);
+    B = zeros(nc, K);                       % rows: orthonormal cosine basis
     for j = 0:nc - 1
-        c(j + 1) = sqrt((2 - (j == 0)) / K) * sum(z .* cos(pi * j * (2 * k - 1) / (2 * K)));
+        B(j + 1, :) = sqrt((2 - (j == 0)) / K) * cos(pi * j * (2 * k' - 1) / (2 * K));
+    end
+    if opt.Shape
+        % An error in the estimated scale moves the score at frequency k in
+        % proportion to m(k) (constant unless the coherence varies with
+        % frequency).  Remove that direction, then allow for the covariance
+        % I - b*b' that its removal leaves in the smooth components.
+        if isempty(coh)
+            mh = ones(K, 1);
+        else
+            mh = scoreSensitivity(coh(:)) .* ones(K, 1);
+        end
+        mh = mh / sqrt(sum(mh .^ 2));
+        z = z - mh * sum(mh .* z);
+        c = B * z;
+        b = B(2:end, :) * mh;
+        sel = chol(eye(nc - 1) - b * b', 'lower') \ c(2:end);
+        dof = K - 1;
+    else
+        c = B * z;
+        sel = c;
+        dof = K;
     end
     Q = sum(z .^ 2);
-    if opt.Shape
-        dof = K - 1;
-        sel = c(2:end);
-    else
-        dof = K;
-        sel = c;
-    end
     QJ = sum(sel(1:J) .^ 2);
     D = max(cumsum(sel(1:R) .^ 2) - 2 * (1:R)');
 

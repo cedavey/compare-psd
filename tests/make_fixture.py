@@ -16,6 +16,7 @@ CASES = {
     "band": dict(fs=10.0, band=(0.5, 3.0)),
     "coh_est": dict(coherence="estimate"),
     "coh_shape": dict(coherence="estimate", shape=True),
+    "coh_shape_band": dict(coherence="estimate", shape=True, fs=10.0, band=(0.2, 4.0), components=6),
     "coh_scalar_L4": dict(coherence=0.5, segments=4),
     "segments": dict(segments=4, whiten=0),
     "kurtosis": dict(kurtosis=True, components=4),
