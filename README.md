@@ -1,6 +1,6 @@
 # comparePSD
 
-A parametric test of whether two time series have the same power spectral
+An analytical test of whether two time series have the same power spectral
 density (PSD). For MATLAB (and GNU Octave) and Python.
 
 The test needs no resampling and no choice of smoothing bandwidth. At each
@@ -89,7 +89,7 @@ the reference cases.
 
 If you use this test, please cite:
 
-> C. E. Davey. A parametric test for the equivalence of power spectral
+> C. E. Davey. An analytical test for the equality of power spectral
 > densities. Manuscript in preparation, 2026.
 
 See `CITATION.cff`. This will be updated when the paper is published.

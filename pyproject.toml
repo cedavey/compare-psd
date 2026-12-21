@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "comparepsd"
 version = "0.1.0"
-description = "A parametric test for the equivalence of two power spectral densities"
+description = "An analytical test for the equality of two power spectral densities"
 readme = "README.md"
 license = {text = "MIT"}
 authors = [{name = "Catherine E. Davey"}]

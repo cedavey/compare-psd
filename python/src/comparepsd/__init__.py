@@ -1,11 +1,11 @@
-"""comparepsd: a parametric test for the equivalence of two power spectral densities.
+"""comparepsd: an analytical test for the equality of two power spectral densities.
 
     from comparepsd import compare_psd
     r = compare_psd(x, y, fs=250.0)
     r["p_smooth"]      # p-value, smooth statistic (recommended)
     r["p_omnibus"]     # p-value, omnibus statistic
 
-Reference: C. E. Davey, "A parametric test for the equivalence of power
+Reference: C. E. Davey, "An analytical test for the equality of power
 spectral densities" (manuscript in preparation).
 """
 import numpy as np

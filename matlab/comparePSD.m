@@ -48,7 +48,7 @@ function r = comparePSD(x, y, varargin)
 %
 %   Needs no toolboxes. Runs in MATLAB and GNU Octave.
 %
-%   Reference: C. E. Davey, "A parametric test for the equivalence of power
+%   Reference: C. E. Davey, "An analytical test for the equality of power
 %   spectral densities" (manuscript in preparation).
 
     opt = struct('Fs', 1, 'Band', [], 'Shape', false, 'Coherence', 'none', ...

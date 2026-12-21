@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite the paper below."
-title: "comparePSD: a parametric test for the equivalence of power spectral densities"
+title: "comparePSD: an analytical test for the equality of power spectral densities"
 authors:
   - family-names: Davey
     given-names: Catherine E.
@@ -9,7 +9,7 @@ version: 0.1.0
 license: MIT
 preferred-citation:
   type: unpublished
-  title: "A parametric test for the equivalence of power spectral densities"
+  title: "An analytical test for the equality of power spectral densities"
   authors:
     - family-names: Davey
       given-names: Catherine E.
