@@ -1,9 +1,9 @@
 % Example: compare the PSDs of two simulated series.
-rand('seed', 1); randn('seed', 1); %#ok<RAND>
+randn('seed', 1); %#ok<RAND>
 n = 1024;
 x = filter(1, [1 -0.5], randn(n, 1));
 y = filter(1, [1 -0.5], randn(n, 1));    % same spectrum as x
-z = filter(1, [1 -0.7], randn(n, 1));    % different spectrum
+z = filter(1, [1 -0.8], randn(n, 1));    % different spectrum
 
 r1 = comparePSD(x, y);
 r2 = comparePSD(x, z);
