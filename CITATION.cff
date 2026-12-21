@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the paper below."
+title: "comparePSD: a parametric test for the equivalence of power spectral densities"
+authors:
+  - family-names: Davey
+    given-names: Catherine E.
+    affiliation: "Department of Biomedical Engineering, The University of Melbourne"
+version: 0.1.0
+license: MIT
+preferred-citation:
+  type: unpublished
+  title: "A parametric test for the equivalence of power spectral densities"
+  authors:
+    - family-names: Davey
+      given-names: Catherine E.
+  notes: "Manuscript in preparation"
+  year: 2026

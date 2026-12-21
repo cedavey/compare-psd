@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "comparepsd"
+version = "0.1.0"
+description = "A parametric test for the equivalence of two power spectral densities"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Catherine E. Davey"}]
+requires-python = ">=3.9"
+dependencies = ["numpy", "scipy"]
+
+[tool.setuptools.packages.find]
+where = ["python/src"]
