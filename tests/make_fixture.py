@@ -19,6 +19,8 @@ CASES = {
     "coh_scalar_L4": dict(coherence=0.5, segments=4),
     "segments": dict(segments=4, whiten=0),
     "kurtosis": dict(kurtosis=True, components=4),
+    "kurtosis_coh": dict(kurtosis=True, coherence="estimate"),
+    "kurtosis_coh_scalar": dict(kurtosis=True, coherence=0.5, fs=10.0, band=(0.5, 3.0)),
 }
 out = {}
 for name, kw in CASES.items():

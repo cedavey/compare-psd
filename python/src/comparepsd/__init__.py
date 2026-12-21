@@ -78,6 +78,20 @@ def _null_cdf_abs(v, L, coh):
     return out
 
 
+def _score_sensitivity(coh):
+    """Mean change of a score per unit change of the log ratio of the two
+    periodograms, under the null, for coherence coh (1/sqrt(pi) at zero)."""
+    if "m" not in _DD_CACHE:
+        t = np.linspace(-9.0, 9.0, 3601)
+        P = stats.norm.cdf(t)
+        grid = np.linspace(0.0, 0.999, 400)
+        f = P * (1 - P) * np.sqrt(1 - grid[:, None] * (2 * P - 1) ** 2)
+        vals = (f[:, 1:] + f[:, :-1]).sum(axis=1) * (t[1] - t[0]) / 2 / np.sqrt(1 - grid)
+        _DD_CACHE["m"] = (grid, vals)
+    grid, vals = _DD_CACHE["m"]
+    return np.interp(np.clip(np.asarray(coh, float), 0.0, 0.999), grid, vals)
+
+
 def _data_driven_p(D, R):
     """Upper tail probability of max_r sum_{j<=r} (Z_j^2 - 2), r = 1..R."""
     if R not in _DD_CACHE:
@@ -108,7 +122,7 @@ def compare_psd(x, y, fs=1.0, band=None, shape=False, coherence=None,
     whiten : order of the common prewhitening filter (0 for none).
     segments : number L of segments averaged in each PSD estimate.
     kurtosis : if True, correct the level component of the test of equality
-        for non-Gaussian data (independent series, segments=1, whiten > 0).
+        for non-Gaussian data (segments=1, whiten > 0; works with coherence).
 
     Returns
     -------
@@ -123,7 +137,7 @@ def compare_psd(x, y, fs=1.0, band=None, shape=False, coherence=None,
                     positive where x has more power)
       c             cosine components of the scores (c[0] is the level)
       power_ratio   estimated ratio of power, x to y
-      level_variance  variance used for c[0] (1 unless kurtosis=True)
+      level_variance  variance of the level of the scores (1 unless kurtosis=True)
     """
     x, y = np.asarray(x, float).ravel(), np.asarray(y, float).ravel()
     if len(x) != len(y):
@@ -155,12 +169,21 @@ def compare_psd(x, y, fs=1.0, band=None, shape=False, coherence=None,
     w = (Sx - Sy) / (Sx + Sy)
     F = 0.5 * (1.0 + np.sign(w) * _null_cdf_abs(np.abs(w), L, coh))
     z = stats.norm.ppf(np.clip(F, 1e-15, 1 - 1e-15))
-    c = dct(z, type=2, norm="ortho")
     v0 = 1.0
     if kurtosis and not shape:
+        # Non-Gaussian innovations shift the log ratio at every frequency by a
+        # common random amount of variance eta / n.  The shift moves the score
+        # at frequency k by m[k]; rescale the scores along m to unit variance.
+        xs, ys = (x - x.mean()) / x.std(), (y - y.mean()) / y.std()
         eta = stats.kurtosis(x) + stats.kurtosis(y)
-        v0 = max(1.0 + K * eta / (np.pi * len(x)), 0.1)
-        c[0] /= np.sqrt(v0)
+        if coh is not None:
+            r = np.mean(xs * ys)
+            eta -= 2.0 * (np.mean(xs**2 * ys**2) - 1.0 - 2.0 * r**2)
+        m = _score_sensitivity(0.0 if coh is None else coh) * np.ones(K)
+        mm = float(m @ m)
+        v0 = max(1.0 + eta * mm / len(x), 0.1)
+        z = z - (1.0 - 1.0 / np.sqrt(v0)) * m * (m @ z) / mm
+    c = dct(z, type=2, norm="ortho")
     J = int(min(components, K - 1))
     R = int(min(max_order, K - 1))
     dof = K - 1 if shape else K

@@ -23,8 +23,8 @@ function r = comparePSD(x, y, varargin)
 %     'Segments'    number L of segments averaged in each PSD estimate
 %                   (default 1, the periodogram of the whole series)
 %     'Kurtosis'    true to correct the level component of the test of
-%                   equality for non-Gaussian data (independent series,
-%                   Segments = 1, Whiten > 0; default false)
+%                   equality for non-Gaussian data (Segments = 1, Whiten > 0;
+%                   works with 'Coherence'; default false)
 %
 %   Fields of the result r:
 %
@@ -38,7 +38,7 @@ function r = comparePSD(x, y, varargin)
 %                   the null, positive where x has more power
 %     c             cosine components of the scores, c(1) is the level
 %     powerRatio    estimated ratio of power, x to y
-%     levelVariance variance used for c(1) (1 unless 'Kurtosis' is true)
+%     levelVariance variance of the level of the scores (1 unless 'Kurtosis' is true)
 %
 %   Example
 %     x = filter(1, [1 -0.5], randn(1024, 1));
@@ -117,6 +117,26 @@ function r = comparePSD(x, y, varargin)
     F = min(max(F, 1e-15), 1 - 1e-15);
     z = -sqrt(2) * erfcinv(2 * F);
 
+    % Non-Gaussian innovations shift the log ratio at every frequency by a
+    % common random amount of variance eta / n.  The shift moves the score at
+    % frequency k by m(k); rescale the scores along m to unit variance.
+    v0 = 1;
+    if opt.Kurtosis && ~opt.Shape
+        xs = (x - mean(x)) / sqrt(mean((x - mean(x)) .^ 2));
+        ys = (y - mean(y)) / sqrt(mean((y - mean(y)) .^ 2));
+        eta = excessKurtosis(x) + excessKurtosis(y);
+        if isempty(coh)
+            m = scoreSensitivity(0) * ones(K, 1);
+        else
+            rho = mean(xs .* ys);
+            eta = eta - 2 * (mean(xs .^ 2 .* ys .^ 2) - 1 - 2 * rho ^ 2);
+            m = scoreSensitivity(coh(:)) .* ones(K, 1);
+        end
+        mm = sum(m .^ 2);
+        v0 = max(1 + eta * mm / numel(x), 0.1);
+        z = z - (1 - 1 / sqrt(v0)) * m * sum(m .* z) / mm;
+    end
+
     J = min(opt.Components, K - 1);
     R = min(opt.MaxOrder, K - 1);
     nc = max(J, R) + 1;
@@ -125,14 +145,7 @@ function r = comparePSD(x, y, varargin)
     for j = 0:nc - 1
         c(j + 1) = sqrt((2 - (j == 0)) / K) * sum(z .* cos(pi * j * (2 * k - 1) / (2 * K)));
     end
-    c0raw = c(1);
-    v0 = 1;
-    if opt.Kurtosis && ~opt.Shape
-        eta = excessKurtosis(x) + excessKurtosis(y);
-        v0 = max(1 + K * eta / (pi * numel(x)), 0.1);
-        c(1) = c(1) / sqrt(v0);
-    end
-    Q = sum(z .^ 2) - c0raw ^ 2 + c(1) ^ 2;
+    Q = sum(z .^ 2);
     if opt.Shape
         dof = K - 1;
         sel = c(2:end);
@@ -250,6 +263,20 @@ end
 
 function p = chi2Upper(q, dof)
     p = gammainc(q / 2, dof / 2, 'upper');
+end
+
+function m = scoreSensitivity(coh)
+% Mean change of a score per unit change of the log ratio of the two
+% periodograms, under the null, for coherence coh (1/sqrt(pi) at zero).
+    persistent grid vals
+    if isempty(grid)
+        t = linspace(-9, 9, 3601);
+        P = 0.5 * erfc(-t / sqrt(2));
+        grid = linspace(0, 0.999, 400)';
+        f = (P .* (1 - P)) .* sqrt(1 - grid * (2 * P - 1) .^ 2);
+        vals = sum(f(:, 2:end) + f(:, 1:end - 1), 2) * (t(2) - t(1)) / 2 ./ sqrt(1 - grid);
+    end
+    m = interp1(grid, vals, min(max(coh, 0), 0.999), 'linear');
 end
 
 function k = excessKurtosis(v)

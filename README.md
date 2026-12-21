@@ -67,8 +67,10 @@ r = compare_psd(x, y, kurtosis=True)                   # non-Gaussian data
 - Both series are stationary, evenly sampled, and of the same length and sampling rate.
 - If the data were filtered, restrict the test to the pass band. Testing
   frequencies that a filter removed gives false positives.
-- The equality test assumes Gaussian data unless the kurtosis option is used;
-  that correction is for independent series. The shape test does not need it.
+- The equality test assumes Gaussian data unless the kurtosis option is used.
+  The option also works with the coherence option. The shape test does not need it.
+  The correction is derived for series that are each a filtered noise sequence;
+  for a shared signal plus independent noise it removes only part of the excess.
 - With many pairs of channels, correct for multiple comparisons.
 
 ## Tests
