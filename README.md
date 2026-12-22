@@ -22,7 +22,10 @@ Add the `matlab` folder to the path. No toolboxes are needed.
 
 ```matlab
 r = comparePSD(x, y);                      % equal PSDs?
-r.pSmooth                                  % p-value (recommended statistic)
+r.pSmooth                                  % broad differences (default choice)
+r.pOmnibus                                 % differences of any form
+r.pDataDriven                              % broad differences, number of components chosen by the test
+r.pLower                                   % diagnostic: are the series dependent?
 
 r = comparePSD(x, y, 'Fs', 250, 'Band', [1 40]);        % filtered data
 r = comparePSD(x, y, 'Shape', true);                    % same shape, any scale
@@ -42,7 +45,10 @@ pip install git+https://github.com/cedavey/compare-psd
 from comparepsd import compare_psd
 
 r = compare_psd(x, y)                       # equal PSDs?
-r["p_smooth"]                               # p-value (recommended statistic)
+r["p_smooth"]                               # broad differences (default choice)
+r["p_omnibus"]                              # differences of any form
+r["p_datadriven"]                           # broad differences, number of components chosen by the test
+r["p_lower"]                                # diagnostic: are the series dependent?
 
 r = compare_psd(x, y, fs=250, band=(1, 40))            # filtered data
 r = compare_psd(x, y, shape=True)                      # same shape, any scale
@@ -54,7 +60,7 @@ r = compare_psd(x, y, kurtosis=True)                   # non-Gaussian data
 
 | Result | Use it when |
 |---|---|
-| `pSmooth` / `p_smooth` | Default. Spectra are expected to differ smoothly across frequency. Uses the first J = 8 smooth components. |
+| `pSmooth` / `p_smooth` | Default. Looks for broad differences between the spectra, such as a change in slope, a shifted or broadened peak, or more power across a band. Uses the first J = 8 smooth components. |
 | `pDataDriven` / `p_datadriven` | You do not want to choose J: the number of components (up to 5) is selected by the test. |
 | `pOmnibus` / `p_omnibus` | A difference of any form, including one confined to a few frequencies. Less powerful for smooth differences. |
 | `pLower` / `p_lower` | Diagnostic. A small value means the two spectra are *more* alike than independent series can be: the series are dependent, so rerun with the coherence option. |
