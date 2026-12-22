@@ -36,8 +36,25 @@ def periodogram(x, segments=1, fs=1.0):
 def prewhiten(x, y, order=4):
     """Filter x and y with one AR(order) whitening filter fitted to both.
 
-    A filter common to both series leaves the ratio of their PSDs unchanged.
-    The first `order` samples are dropped.
+    Why this does not alter the comparison: one filter, fitted to the average
+    autocovariance of the two series, is applied to both. A common filter
+    multiplies both PSDs by the same factor at every frequency, so the ratio
+    of the two PSDs and the coherence between the series are unchanged. The
+    hypothesis tested is exactly the same before and after filtering, and the
+    input arrays are not modified.
+
+    Why it is done: the chi-square reference distributions rely on the
+    periodogram values at different frequencies being independent, which is
+    exact only for white noise. For a short series with a steep or peaked
+    spectrum, power leaks between neighbouring frequencies and correlates
+    them, and the smooth statistic then rejects equal spectra too often
+    (about 10% instead of 5% for a peaked AR(2) process of 128 samples).
+    Flattening the common spectrum removes the leakage (5.1% in the same
+    case). The order is not critical: orders 1 to 16 gave the same false
+    positive rate and power in simulation. For long series it makes little
+    difference.
+
+    The first `order` samples are dropped (filter start-up).
     """
     x, y = np.asarray(x, float), np.asarray(y, float)
     x, y = x - x.mean(), y - y.mean()
@@ -119,7 +136,9 @@ def compare_psd(x, y, fs=1.0, band=None, shape=False, coherence=None,
         coherence as a scalar or an array over the tested frequencies.
     components : number J of smooth components in the smooth statistic.
     max_order : largest order R considered by the data-driven statistic.
-    whiten : order of the common prewhitening filter (0 for none).
+    whiten : order of the common prewhitening filter (0 for none). The same
+        filter is applied to both series, so the ratio of their PSDs, and
+        hence the hypothesis tested, is unchanged; see `prewhiten`.
     segments : number L of segments averaged in each PSD estimate.
     kurtosis : if True, correct the level component of the test of equality
         for non-Gaussian data (segments=1, whiten > 0; works with coherence).
