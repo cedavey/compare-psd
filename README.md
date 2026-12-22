@@ -18,7 +18,9 @@ It handles series that are
 
 ## MATLAB
 
-Add the `matlab` folder to the path. No toolboxes are needed.
+[![View Compare PSDs on File Exchange](https://www.mathworks.com/matlabcentral/images/matlab-file-exchange.svg)](https://www.mathworks.com/matlabcentral/fileexchange/185612-compare-psds)
+
+Install from the [MATLAB File Exchange](https://www.mathworks.com/matlabcentral/fileexchange/185612-compare-psds) (or the Add-On Explorer in MATLAB), or download this repository and add the `matlab` folder to the path. No toolboxes are needed.
 
 ```matlab
 r = comparePSD(x, y);                      % equal PSDs?
