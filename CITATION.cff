@@ -5,7 +5,7 @@ authors:
   - family-names: Davey
     given-names: Catherine E.
     affiliation: "Department of Biomedical Engineering, The University of Melbourne"
-version: 1.0.1
+version: 1.0.2
 license: MIT
 preferred-citation:
   type: unpublished
