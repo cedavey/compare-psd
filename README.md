@@ -14,7 +14,7 @@ It handles series that are
 - filtered: test only the pass band with `Band` / `band`;
 - correlated with each other: `Coherence` / `coherence`;
 - different in scale: test spectral shape only with `Shape` / `shape`;
-- not Gaussian: the shape test is robust; for the equality test use `Kurtosis` / `kurtosis`.
+- not Gaussian: the shape test is robust for series driven by a single noise sequence; for the equality test use `Kurtosis` / `kurtosis`.
 
 ## MATLAB
 

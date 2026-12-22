@@ -12,7 +12,7 @@ import numpy as np
 from scipy import integrate, signal, stats
 from scipy.fft import dct
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"
 __all__ = ["compare_psd", "prewhiten", "estimate_coherence", "periodogram"]
 
 _DD_CACHE = {}
